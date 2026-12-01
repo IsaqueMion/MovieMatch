@@ -1578,7 +1578,8 @@ for (const blockedStorage of [false, true]) test('convidado mantém identidade e
     const req=route.request()
     const rows=[{id:1,tmdb_id:157336},{id:2,tmdb_id:194}]
     assert.equal(req.method(), 'GET')
-    return route.fulfill({json:rows.filter(row=>votes.some(v=>v.movie_id===row.id))})
+    const tmdb = new URL(req.url()).searchParams.get('tmdb_id')
+    return route.fulfill({json:rows.filter(row => (!tmdb || tmdb === 'eq.' + row.tmdb_id) && votes.some(v => v.movie_id === row.id))})
   })
   await ctx.route(/supabase\.co\/functions\/v1\/catalog_movie/, route => {
     const body = route.request().postDataJSON()
