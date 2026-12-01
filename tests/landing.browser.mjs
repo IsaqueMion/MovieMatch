@@ -1577,8 +1577,17 @@ for (const blockedStorage of [false, true]) test('convidado mantém identidade e
   await ctx.route(/supabase\.co\/rest\/v1\/movies/, route => {
     const req=route.request()
     const rows=[{id:1,tmdb_id:157336},{id:2,tmdb_id:194}]
-    if(req.method()==='POST') return route.fulfill({json:{id:rows.find(row=>row.tmdb_id===req.postDataJSON().tmdb_id).id}})
-    return route.fulfill({json:rows.filter(row=>votes.some(v=>v.movie_id===row.id))})
+    assert.equal(req.method(), 'GET')
+    const tmdb = new URL(req.url()).searchParams.get('tmdb_id')
+    return route.fulfill({json:rows.filter(row => (!tmdb || tmdb === 'eq.' + row.tmdb_id) && votes.some(v => v.movie_id === row.id))})
+  })
+  await ctx.route(/supabase\.co\/functions\/v1\/catalog_movie/, route => {
+    const body = route.request().postDataJSON()
+    assert.deepEqual(Object.keys(body).sort(), ['language', 'tmdb_id'])
+    assert.equal(body.language, 'pt-BR')
+    const id = new Map([[157336, 1], [194, 2]]).get(body.tmdb_id)
+    assert.ok(id)
+    return route.fulfill({json:{id}})
   })
   try {
     await page.goto(sessionUrl.href)
