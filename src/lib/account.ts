@@ -33,7 +33,6 @@ export type Profile = { id: string; handle: string; display_name: string; bio: s
 export type Favorite = LibraryMovie & { profile_id: string; slot: number }
 export type SavedRoom = { session_id: string; code: string; name: string; saved_at: string }
 export const profileFields = 'id,handle,display_name,bio,avatar_path,cover_path,genres,is_public,show_favorites,show_reviews'
-export const mediaUrl = (path: string | null) => path ? supabase.storage.from('profile-media').getPublicUrl(path).data.publicUrl : undefined
 export async function myProfile(): Promise<Profile> {
   await requireAccount()
   const { data, error } = await supabase.rpc('my_profile')
@@ -71,7 +70,7 @@ export async function uploadProfileImage(profile: Profile, kind: 'avatar' | 'cov
     if (blob.size > 2 * 1024 * 1024) throw new Error('Use uma imagem que ocupe até 2 MB após a conversão.')
     const id = typeof crypto.randomUUID === 'function' ? crypto.randomUUID() : Array.from(crypto.getRandomValues(new Uint8Array(16)), value => value.toString(16).padStart(2, '0')).join('')
     const path = `${profile.id}/${kind}-${id}.${extension}`
-    const uploaded = await supabase.storage.from('profile-media').upload(path, blob, { contentType: blob.type, cacheControl: '31536000' })
+    const uploaded = await supabase.storage.from('profile-media').upload(path, blob, { contentType: blob.type, cacheControl: '0' })
     if (uploaded.error) throw uploaded.error
     const field = kind === 'avatar' ? 'avatar_path' : 'cover_path'
     const updated = await supabase.from('profiles').update({ [field]: path }).eq('id', profile.id).select(profileFields).single()

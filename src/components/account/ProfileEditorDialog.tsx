@@ -1,8 +1,9 @@
+import { useProfileMedia } from '../../hooks/useProfileMedia'
 import { translate as t, useLocale } from '../../hooks/useLocale'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Camera, UserRound, X } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
-import { mediaUrl, profileFields, uploadProfileImage, type Profile } from '../../lib/account'
+import { profileFields, uploadProfileImage, type Profile } from '../../lib/account'
 import { openDialog, trapDialogFocus } from '../../lib/dialogFocus'
 import { GENRES } from '../swipe/filterOptions'
 import CinemaButton from '../ui/cinema-button'
@@ -59,6 +60,7 @@ export default function ProfileEditorDialog({ profile, onClose }: { profile: Pro
       setError((photoSaved ? t("A imagem foi atualizada. ") : '') + (code === '23505' ? t("Esse endereço já está em uso. Escolha outro.") : cause instanceof Error && cause.message.startsWith('Use ') ? cause.message : t("Não foi possível salvar todas as alterações. Seus textos continuam aqui.")))
     } finally { setBusy(false) }
   }
+  const mediaUrl = useProfileMedia([draft.avatar_path, draft.cover_path])
   return <dialog ref={dialog} className="account-page profile-edit-dialog" aria-labelledby="profile-edit-title" onKeyDown={event => { trapDialogFocus(event); event.stopPropagation() }} onCancel={event => { event.preventDefault(); if (!busy) onClose() }} onClick={event => { if (event.target === event.currentTarget && !busy) onClose() }}>
     <header><div><h2 id="profile-edit-title">{t("Editar perfil")}</h2><p>{t("Seu cinema, com sua cara.")}</p></div><button type="button" disabled={busy} aria-label={t("Fechar edição de perfil")} onClick={onClose}><X size={19} /></button></header>
     <form onSubmit={save}>

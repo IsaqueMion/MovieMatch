@@ -1,9 +1,10 @@
+import { useProfileMedia } from '../../hooks/useProfileMedia'
 import { translate as t, useLocale } from '../../hooks/useLocale'
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowUpRight, Bookmark, ChevronDown, Film, LogOut, Settings2, UserRound } from 'lucide-react'
 import { useAccount } from '../../hooks/useAccount'
-import { accountHref, mediaUrl, myProfile, type Profile } from '../../lib/account'
+import { accountHref, myProfile, type Profile } from '../../lib/account'
 import { supabase } from '../../lib/supabase'
 import '../../styles/account.css'
 import ProfileEditorDialog from './ProfileEditorDialog'
@@ -57,6 +58,7 @@ export default function AccountMenu() {
     if (error) { setError(t("Não foi possível sair. Tente novamente.")); setBusy(false) }
     else window.location.replace('/')
   }
+  const mediaUrl = useProfileMedia([profile?.avatar_path, profile?.cover_path])
   const avatar = <span className="account-menu-avatar"><UserRound size={19} aria-hidden="true" />{profile?.avatar_path ? <img key={profile.avatar_path} src={mediaUrl(profile.avatar_path)} alt="" onError={event => { event.currentTarget.hidden = true }} /> : null}</span>
   return <nav className="account-menu" aria-label={t("Sua conta")}>
     <div className="account-menu-root" data-preview-dismissed={previewDismissed} ref={element => { root.current = element }} onPointerEnter={event => { if (event.pointerType === 'mouse') setPreviewDismissed(false) }} onFocus={event => { if ((event.target as HTMLElement) === trigger.current && !event.currentTarget.contains(event.relatedTarget as Node)) setPreviewDismissed(false) }} onKeyDown={keyboard} onBlur={event => { if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget as Node)) setOpen(false) }}>

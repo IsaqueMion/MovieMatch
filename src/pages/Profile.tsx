@@ -1,9 +1,10 @@
+import { useProfileMedia } from '../hooks/useProfileMedia'
 import { translate as t, useLocale, currentLocale } from '../hooks/useLocale'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Clapperboard, Star, UserRound } from 'lucide-react'
 import { supabase } from '../lib/supabase'
-import { mediaUrl, myProfile, profileFields, type Favorite, type Profile as ProfileData } from '../lib/account'
+import { myProfile, profileFields, type Favorite, type Profile as ProfileData } from '../lib/account'
 import { useAccount } from '../hooks/useAccount'
 import { usePageMeta } from '../hooks/usePageMeta'
 import AccountMenu from '../components/account/AccountMenu'
@@ -22,6 +23,7 @@ export default function Profile() {
   const editing = !handle
   const account = useAccount()
   const [profile, setProfile] = useState<ProfileData | null>(null)
+  const mediaUrl = useProfileMedia([profile?.avatar_path, profile?.cover_path])
   const [favorites, setFavorites] = useState<Favorite[]>([])
   const [reviews, setReviews] = useState<ProfileReview[]>([])
   const [loading, setLoading] = useState(true)

@@ -1,9 +1,9 @@
+import { useProfileMedia } from '../../hooks/useProfileMedia'
 import { translate as t, useLocale } from '../../hooks/useLocale'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowUpRight, UserRound } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
-import { mediaUrl } from '../../lib/account'
 import '../../styles/profile-avatars.css'
 import SessionParticipants from '../ui/session-participants'
 
@@ -41,6 +41,7 @@ export default function ProfileAvatars({ sessionId }: { sessionId?: string | nul
     window.addEventListener('focus', changed)
     return () => { active = false; observer?.disconnect(); window.clearInterval(interval); window.removeEventListener('moviematch:profile-changed', changed); window.removeEventListener('focus', changed) }
   }, [sessionId])
+  const mediaUrl = useProfileMedia(members.flatMap(member => [member.avatar_path]))
   return <div className="profile-avatars" ref={root} onKeyDown={event => { if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Backspace'].includes(event.key)) event.stopPropagation() }}>
     {sessionId ? <SessionParticipants key={sessionId} participants={members.map(member => ({ key: member.member_key ?? member.id!, avatar: mediaUrl(member.avatar_path) }))}>
       {members.map(member => <div className="session-participant" key={member.member_key ?? member.id!}><MemberAvatar member={member} /><span title={member.display_name}>{member.display_name}</span><small>{t('online')}</small></div>)}
@@ -52,6 +53,7 @@ export default function ProfileAvatars({ sessionId }: { sessionId?: string | nul
 }
 
 function MemberAvatar({ member }: { member: Member }) {
+  const mediaUrl = useProfileMedia([member.avatar_path, member.cover_path])
   useLocale()
   const [open, setOpen] = useState(false)
   const [position, setPosition] = useState<CSSProperties>({})

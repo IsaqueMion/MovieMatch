@@ -1,8 +1,9 @@
+import { useProfileMedia } from '../../hooks/useProfileMedia'
 import { translate as t, useLocale, currentLocale } from '../../hooks/useLocale'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAccount } from '../../hooks/useAccount'
-import { accountHref, mediaUrl, myProfile } from '../../lib/account'
+import { accountHref, myProfile } from '../../lib/account'
 import { Check, MessageSquare, Star, X } from 'lucide-react'
 import CinemaButton from '../ui/cinema-button'
 import MatchPoster from '../matches/MatchPoster'
@@ -176,5 +177,6 @@ function ReviewCard({ review, mine, totals, votingBusy, onVote }: { review: Movi
   useLocale()
   const [showSpoiler, setShowSpoiler] = useState(false)
   const votes = totals ?? emptyReviewVote(review.id)
+  const mediaUrl = useProfileMedia([review.profiles?.avatar_path])
   return <li className="library-public-review"><header><strong>{review.profiles ? <Link className="library-author" to={`/p/${review.profiles.handle}`}>{review.profiles.avatar_path ? <img src={mediaUrl(review.profiles.avatar_path)} alt="" width={28} height={28} /> : null}{review.display_name}</Link> : review.display_name}{mine ? <small>{t("Sua avaliação")}</small> : null}</strong><span><Star size={14} fill="currentColor" aria-hidden="true" />{review.rating}/5</span></header><time dateTime={review.created_at}>{new Date(review.created_at).toLocaleDateString(currentLocale())}</time>{review.comment ? review.contains_spoilers && !showSpoiler ? <button type="button" className="library-spoiler-reveal" onClick={() => setShowSpoiler(true)}>{t("Mostrar comentário com spoilers")}</button> : <p>{review.comment}</p> : <p className="library-rating-only">{t("Avaliação sem comentário.")}</p>}<div className="library-review-votes" role="group" aria-label={t("Votos na avaliação de {0}", [review.display_name])}><ReviewVoteButton direction="up" active={votes.my_vote === 1} count={votes.upvotes} disabled={mine || votingBusy || !totals} busy={votingBusy} onVote={() => onVote(1)} /><ReviewVoteButton direction="down" active={votes.my_vote === -1} count={votes.downvotes} disabled={mine || votingBusy || !totals} busy={votingBusy} onVote={() => onVote(-1)} />{mine ? <small>{t("Outras pessoas podem votar na sua avaliação.")}</small> : null}</div></li>
 }
