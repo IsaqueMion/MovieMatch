@@ -1583,7 +1583,8 @@ for (const blockedStorage of [false, true]) test('convidado mantém identidade e
   })
   await ctx.route(/supabase\.co\/functions\/v1\/catalog_movie/, route => {
     const body = route.request().postDataJSON()
-    assert.deepEqual(Object.keys(body), ['tmdb_id'])
+    assert.deepEqual(Object.keys(body).sort(), ['language', 'tmdb_id'])
+    assert.equal(body.language, 'pt-BR')
     const id = new Map([[157336, 1], [194, 2]]).get(body.tmdb_id)
     assert.ok(id)
     return route.fulfill({json:{id}})

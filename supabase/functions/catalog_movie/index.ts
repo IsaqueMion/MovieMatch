@@ -30,7 +30,9 @@ Deno.serve(async request => {
     const key = Deno.env.get('TMDB_KEY')
     if (!key) return reply(503, { error: 'Catalog unavailable' })
     const url = new URL(`https://api.themoviedb.org/3/movie/${id}`)
-    url.searchParams.set('language', 'pt-BR')
+    const requestedLanguage = body?.language
+    const language = ['pt-BR', 'en-US', 'es-ES'].includes(requestedLanguage) ? requestedLanguage : 'pt-BR'
+    url.searchParams.set('language', language)
     const headers = key.startsWith('eyJ') ? { Authorization: `Bearer ${key}` } : undefined
     if (!headers) url.searchParams.set('api_key', key)
     const response = await fetch(url, { headers, signal: AbortSignal.timeout(5000) })

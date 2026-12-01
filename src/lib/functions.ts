@@ -165,7 +165,7 @@ export async function resolveCatalogMovie(tmdbId: number): Promise<number> {
   const { data: existing, error: lookupError } = await supabase.from('movies').select('id').eq('tmdb_id', tmdbId).maybeSingle()
   if (lookupError) throw lookupError
   if (existing) return Number(existing.id)
-  const { data, error } = await supabase.functions.invoke('catalog_movie', { body: { tmdb_id: tmdbId } })
+  const { data, error } = await supabase.functions.invoke('catalog_movie', { body: { tmdb_id: tmdbId, language: currentLocale() } })
   if (error) throw error
   const id = Number(data?.id)
   if (!Number.isSafeInteger(id) || id < 1) throw new Error('Falha ao obter movie.id')
