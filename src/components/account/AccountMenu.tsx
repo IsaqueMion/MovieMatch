@@ -1,9 +1,10 @@
+import { useProfileMedia } from '../../hooks/useProfileMedia'
 import { translate as t, useLocale } from '../../hooks/useLocale'
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowUpRight, Bookmark, ChevronDown, Film, LogOut, Settings2, UserRound } from 'lucide-react'
 import { useAccount } from '../../hooks/useAccount'
-import { accountHref, mediaUrl, myProfile, type Profile } from '../../lib/account'
+import { accountHref, myProfile, type Profile } from '../../lib/account'
 import { supabase } from '../../lib/supabase'
 import '../../styles/account.css'
 import ProfileEditorDialog from './ProfileEditorDialog'
@@ -57,12 +58,13 @@ export default function AccountMenu() {
     if (error) { setError(t("Não foi possível sair. Tente novamente.")); setBusy(false) }
     else window.location.replace('/')
   }
-  const avatar = <span className="account-menu-avatar"><UserRound size={19} aria-hidden="true" />{profile?.avatar_path ? <img key={profile.avatar_path} src={mediaUrl(profile.avatar_path)} alt="" onError={event => { event.currentTarget.hidden = true }} /> : null}</span>
+  const mediaUrl = useProfileMedia([profile?.avatar_path, profile?.cover_path])
+  const avatar = <span className="account-menu-avatar"><UserRound size={19} aria-hidden="true" />{profile?.avatar_path ? <img key={profile.avatar_path} src={mediaUrl(profile.avatar_path)} alt="" onLoad={event => { event.currentTarget.hidden = false }} onError={event => { event.currentTarget.hidden = true }} /> : null}</span>
   return <nav className="account-menu" aria-label={t("Sua conta")}>
     <div className="account-menu-root" data-preview-dismissed={previewDismissed} ref={element => { root.current = element }} onPointerEnter={event => { if (event.pointerType === 'mouse') setPreviewDismissed(false) }} onFocus={event => { if ((event.target as HTMLElement) === trigger.current && !event.currentTarget.contains(event.relatedTarget as Node)) setPreviewDismissed(false) }} onKeyDown={keyboard} onBlur={event => { if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget as Node)) setOpen(false) }}>
       {account.registered ? <>
         <button ref={trigger} type="button" className="account-menu-trigger" aria-label={t("Abrir menu do perfil")} aria-haspopup="menu" aria-expanded={open} aria-controls="account-profile-menu" onClick={() => { setPreviewDismissed(true); setOpen(value => !value) }}>{avatar}<ChevronDown size={13} aria-hidden="true" /></button>
-        {!open && !editorOpen && profile ? <section className="account-profile-preview" aria-label={t("Prévia do perfil")}><div className="account-preview-cover">{profile.cover_path ? <img key={profile.cover_path} src={mediaUrl(profile.cover_path)} alt="" onError={event => { event.currentTarget.hidden = true }} /> : null}</div><div className="account-preview-copy">{avatar}<strong>{profile.display_name}</strong><small>@{profile.handle}{!profile.is_public ? t(" · Perfil privado") : ''}</small>{profile.bio ? <p>{profile.bio}</p> : <p>{t("Seu olhar sobre o cinema.")}</p>}<Link to={`/p/${profile.handle}`}>{t("Ver perfil")}<ArrowUpRight size={14} aria-hidden="true" /></Link></div></section> : null}
+        {!open && !editorOpen && profile ? <section className="account-profile-preview" aria-label={t("Prévia do perfil")}><div className="account-preview-cover">{profile.cover_path ? <img key={profile.cover_path} src={mediaUrl(profile.cover_path)} alt="" onLoad={event => { event.currentTarget.hidden = false }} onError={event => { event.currentTarget.hidden = true }} /> : null}</div><div className="account-preview-copy">{avatar}<strong>{profile.display_name}</strong><small>@{profile.handle}{!profile.is_public ? t(" · Perfil privado") : ''}</small>{profile.bio ? <p>{profile.bio}</p> : <p>{t("Seu olhar sobre o cinema.")}</p>}<Link to={`/p/${profile.handle}`}>{t("Ver perfil")}<ArrowUpRight size={14} aria-hidden="true" /></Link></div></section> : null}
         {open ? <div ref={menu} id="account-profile-menu" className="account-profile-menu" role="menu" aria-label={t("Menu do perfil")}>
           <div className="account-menu-identity">{avatar}<div><strong>{profile?.display_name || t("Minha conta")}</strong><span>{account.user?.email}</span>{profile ? <small>@{profile.handle}</small> : null}</div></div>
           <div className="account-menu-links">

@@ -89,7 +89,7 @@ async function fixture({ state = shared(), uid = owner, width = 1440, guest = fa
         const offset = Number(endpoint.searchParams.get('offset') || 0), limit = Number(endpoint.searchParams.get('limit') || 500)
         result = result.slice(offset, offset + limit)
       }
-    } else if (pathname.includes('/rest/v1/movie_reviews')) {
+    } else if ((pathname.includes('/rest/v1/movie_reviews') || pathname.includes('/rest/v1/public_movie_reviews'))) {
       if (req.method() === 'POST' || req.method() === 'PATCH') {
         if (state.failReview) return fail()
         const id = body.id || endpoint.searchParams.get('id')?.slice(3)

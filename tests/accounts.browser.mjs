@@ -33,7 +33,7 @@ async function fixture({path='/perfil',width=390,height=900,guest=false,loggedIn
     if(u.pathname.includes('/auth/v1/token')){if(state.fail)return error(400,'invalid_credentials');state.user=makeUser();result=session(state.user)}
     else if(u.pathname.includes('/auth/v1/signup'))result={user:{...makeUser(),email_confirmed_at:undefined},session:null}
     else if(u.pathname.includes('/auth/v1/user'))result=state.user
-    else if(u.pathname.includes('/auth/v1/')){if(state.fail&&u.pathname.includes('/logout'))return error();result={}}
+    else if(u.pathname.includes('/auth/v1/')){if(state.fail&&u.pathname.includes('/logout'))return error(400);result={}}
     else if(u.pathname.includes('/rpc/prepare_guest_transfer'))result='eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee'
     else if(u.pathname.includes('/rpc/claim_guest_transfer'))result=null
     else if(u.pathname.includes('/rpc/community_profiles'))result=state.profile.is_public?[state.profile]:[]

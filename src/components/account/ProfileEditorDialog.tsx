@@ -1,8 +1,9 @@
+import { useProfileMedia } from '../../hooks/useProfileMedia'
 import { translate as t, useLocale } from '../../hooks/useLocale'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Camera, UserRound, X } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
-import { mediaUrl, profileFields, uploadProfileImage, type Profile } from '../../lib/account'
+import { profileFields, uploadProfileImage, type Profile } from '../../lib/account'
 import { openDialog, trapDialogFocus } from '../../lib/dialogFocus'
 import { GENRES } from '../swipe/filterOptions'
 import CinemaButton from '../ui/cinema-button'
@@ -59,12 +60,13 @@ export default function ProfileEditorDialog({ profile, onClose }: { profile: Pro
       setError((photoSaved ? t("A imagem foi atualizada. ") : '') + (code === '23505' ? t("Esse endereço já está em uso. Escolha outro.") : cause instanceof Error && cause.message.startsWith('Use ') ? cause.message : t("Não foi possível salvar todas as alterações. Seus textos continuam aqui.")))
     } finally { setBusy(false) }
   }
+  const mediaUrl = useProfileMedia([draft.avatar_path, draft.cover_path])
   return <dialog ref={dialog} className="account-page profile-edit-dialog" aria-labelledby="profile-edit-title" onKeyDown={event => { trapDialogFocus(event); event.stopPropagation() }} onCancel={event => { event.preventDefault(); if (!busy) onClose() }} onClick={event => { if (event.target === event.currentTarget && !busy) onClose() }}>
     <header><div><h2 id="profile-edit-title">{t("Editar perfil")}</h2><p>{t("Seu cinema, com sua cara.")}</p></div><button type="button" disabled={busy} aria-label={t("Fechar edição de perfil")} onClick={onClose}><X size={19} /></button></header>
     <form onSubmit={save}>
       <div className="profile-edit-scroll">
-        <div className="profile-edit-cover">{previews.cover || draft.cover_path ? <img key={previews.cover || draft.cover_path} src={previews.cover || mediaUrl(draft.cover_path)} alt={t("Prévia da capa")} onError={event => { event.currentTarget.hidden = true }} /> : null}<button type="button" disabled={busy} aria-label={t("Escolher foto de capa")} onClick={() => coverInput.current?.click()}><Camera size={18} /><span>{t("Alterar capa")}</span></button></div>
-        <div className="profile-edit-avatar"><UserRound size={30} aria-hidden="true" />{previews.avatar || draft.avatar_path ? <img key={previews.avatar || draft.avatar_path} src={previews.avatar || mediaUrl(draft.avatar_path)} alt={t("Prévia da foto de perfil")} onError={event => { event.currentTarget.hidden = true }} /> : null}<button type="button" disabled={busy} aria-label={t("Escolher foto de perfil")} onClick={() => avatarInput.current?.click()}><Camera size={17} /></button></div>
+        <div className="profile-edit-cover">{previews.cover || draft.cover_path ? <img key={previews.cover || draft.cover_path} src={previews.cover || mediaUrl(draft.cover_path)} alt={t("Prévia da capa")} onLoad={event => { event.currentTarget.hidden = false }} onError={event => { event.currentTarget.hidden = true }} /> : null}<button type="button" disabled={busy} aria-label={t("Escolher foto de capa")} onClick={() => coverInput.current?.click()}><Camera size={18} /><span>{t("Alterar capa")}</span></button></div>
+        <div className="profile-edit-avatar"><UserRound size={30} aria-hidden="true" />{previews.avatar || draft.avatar_path ? <img key={previews.avatar || draft.avatar_path} src={previews.avatar || mediaUrl(draft.avatar_path)} alt={t("Prévia da foto de perfil")} onLoad={event => { event.currentTarget.hidden = false }} onError={event => { event.currentTarget.hidden = true }} /> : null}<button type="button" disabled={busy} aria-label={t("Escolher foto de perfil")} onClick={() => avatarInput.current?.click()}><Camera size={17} /></button></div>
         <input ref={coverInput} aria-label={t("Foto de capa")} hidden type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={event => { selectPhoto('cover', event.target.files?.[0]); event.target.value = '' }} />
         <input ref={avatarInput} aria-label={t("Foto de perfil")} hidden type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={event => { selectPhoto('avatar', event.target.files?.[0]); event.target.value = '' }} />
         <p className="profile-edit-image-hint">{t("JPG, PNG ou WebP · até 6 MB. As fotos são públicas por link e só serão enviadas ao salvar.")}</p>

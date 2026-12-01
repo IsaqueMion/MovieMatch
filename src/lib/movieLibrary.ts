@@ -7,7 +7,7 @@ export type MovieReview = { id: string; tmdb_id: number; display_name: string; r
 export type WatchedMovie = LibraryMovie & { id: string; watched_at: string; review?: MovieReview }
 export type ReviewDraft = Pick<MovieReview, 'display_name' | 'rating' | 'comment' | 'contains_spoilers'>
 export const REVIEW_PAGE_SIZE = 20
-const reviewFields = 'id,tmdb_id,display_name,rating,comment,contains_spoilers,created_at,updated_at,profiles(handle,avatar_path)'
+const reviewFields = 'id,tmdb_id,display_name,rating,comment,contains_spoilers,created_at,updated_at'
 const watchFields = 'id,tmdb_id,title,year,poster_url,watched_at'
 const changed = () => window.dispatchEvent(new Event('moviematch:watched-changed'))
 
@@ -67,7 +67,7 @@ export async function removeWatchedMovie(id: string) {
 }
 
 export async function getMovieReviewPage(tmdbId: number, offset = 0) {
-  const { data, error, count } = await supabase.from('movie_reviews').select(reviewFields, { count: 'exact' }).eq('tmdb_id', tmdbId).order('created_at', { ascending: false }).order('id', { ascending: false }).range(offset, offset + REVIEW_PAGE_SIZE - 1)
+  const { data, error, count } = await supabase.from('public_movie_reviews').select(reviewFields + ',profiles', { count: 'exact' }).eq('tmdb_id', tmdbId).order('created_at', { ascending: false }).order('id', { ascending: false }).range(offset, offset + REVIEW_PAGE_SIZE - 1)
   if (error) throw error
   return { reviews: (data ?? []) as unknown as MovieReview[], total: count ?? 0 }
 }
