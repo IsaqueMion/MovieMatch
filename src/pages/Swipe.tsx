@@ -18,6 +18,7 @@ import { useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import {
   discoverMovies,
+  resolveCatalogMovie,
   getMovieDetails,
   type MovieDetails,
   type DiscoverFilters,
@@ -1507,62 +1508,7 @@ function Swipe() {
       const reactionBootVersion = bootVersionRef.current
 
       try {
-        const {
-          data: insertedMovie,
-          error: movieErr,
-        } = await supabase
-          .from('movies')
-          .upsert(
-            {
-              tmdb_id: current.tmdb_id,
-              title: current.title,
-              year: current.year ?? null,
-              poster_url:
-                current.poster_url ?? null,
-            },
-            {
-              onConflict: 'tmdb_id',
-              ignoreDuplicates: true,
-            },
-          )
-          .select('id')
-          .maybeSingle()
-
-        if (movieErr) throw movieErr
-
-        let movieId = Number(
-          insertedMovie?.id,
-        )
-
-        // Se o filme já existia, o upsert com
-        // ignoreDuplicates pode não retornar o ID.
-        if (!movieId) {
-          const {
-            data: existingMovie,
-            error: existingMovieError,
-          } = await supabase
-            .from('movies')
-            .select('id')
-            .eq(
-              'tmdb_id',
-              current.tmdb_id,
-            )
-            .maybeSingle()
-
-          if (existingMovieError) {
-            throw existingMovieError
-          }
-
-          movieId = Number(
-            existingMovie?.id,
-          )
-        }
-
-        if (!movieId) {
-          throw new Error(
-            'Falha ao obter movie.id',
-          )
-        }
+        const movieId = await resolveCatalogMovie(current.tmdb_id)
 
         await saveMovieReaction({ sessionId, userId, movieId, value, genres: current.genres ?? [] })
         if (reactionBootVersion !== bootVersionRef.current) return
