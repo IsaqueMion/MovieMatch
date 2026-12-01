@@ -81,12 +81,12 @@ function MemberAvatar({ member }: { member: Member }) {
     window.addEventListener('scroll', scroll, true); window.addEventListener('resize', hide)
     return () => { window.clearTimeout(timer.current); document.removeEventListener('keydown', escape); document.removeEventListener('pointerdown', outside); window.removeEventListener('scroll', scroll, true); window.removeEventListener('resize', hide) }
   }, [])
-  const image = <><UserRound size={18} aria-hidden="true" />{member.avatar_path ? <img key={member.avatar_path} src={mediaUrl(member.avatar_path)} alt="" loading="lazy" onError={event => { event.currentTarget.hidden = true }} /> : null}</>
+  const image = <><UserRound size={18} aria-hidden="true" />{member.avatar_path ? <img key={member.avatar_path} src={mediaUrl(member.avatar_path)} alt="" loading="lazy" onLoad={event => { event.currentTarget.hidden = false }} onError={event => { event.currentTarget.hidden = true }} /> : null}</>
   const description = member.online === undefined ? t("Perfil público") : member.online ? 'Online' : t("Fora da página, participa do consenso")
   return <div className="member-avatar" ref={root} data-open={open} onPointerEnter={event => { if (event.pointerType === 'mouse') show() }} onPointerLeave={hide} onFocus={event => { if (!event.currentTarget.contains(event.relatedTarget as Node)) show() }} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget as Node)) hide() }}>
     <button type="button" className="member-avatar-trigger" aria-label={`${member.display_name} · ${description}`} aria-expanded={open} onClick={() => { window.clearTimeout(timer.current); if (open) hide(); else reveal() }}><span>{image}</span>{member.online ? <i aria-hidden="true" /> : null}</button>
     {open ? <section className="member-profile-preview" style={position} aria-label={`Perfil de ${member.display_name}`}>
-      <div className="member-preview-cover">{member.cover_path ? <img key={member.cover_path} src={mediaUrl(member.cover_path)} alt="" loading="lazy" onError={event => { event.currentTarget.hidden = true }} /> : null}</div>
+      <div className="member-preview-cover">{member.cover_path ? <img key={member.cover_path} src={mediaUrl(member.cover_path)} alt="" loading="lazy" onLoad={event => { event.currentTarget.hidden = false }} onError={event => { event.currentTarget.hidden = true }} /> : null}</div>
       <div className="member-preview-copy"><span className="member-preview-avatar">{image}</span><strong>{member.display_name}</strong>{member.handle ? <small>@{member.handle}</small> : null}<small>{description}</small>{member.bio ? <p>{member.bio}</p> : !member.handle ? <p>{member.display_name === t("Perfil privado") ? t("Esta pessoa mantém o perfil privado.") : t("Participa sem cadastro.")}</p> : null}{member.handle ? <Link to={`/p/${member.handle}`}>{t("Ver perfil")}<ArrowUpRight size={14} aria-hidden="true" /></Link> : null}</div>
     </section> : null}
   </div>
